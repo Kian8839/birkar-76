@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آموزش ریاضی نهم - درس ۱ تا ۴</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tahoma', 'Segoe UI', sans-serif; }
+  body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; color: #333; padding-bottom: 40px; }
+  
+  header { background: rgba(255,255,255,0.95); padding: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100; }
+  header h1 { color: #4a2c8f; font-size: 24px; margin-bottom: 8px; }
+  header p { color: #666; font-size: 14px; }
+  
+  .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+  
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 25px; }
+  .tab { background: rgba(255,255,255,0.85); border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: bold; color: #4a2c8f; transition: all 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .tab:hover { transform: translateY(-2px); background: #fff; }
+  .tab.active { background: #4a2c8f; color: #fff; box-shadow: 0 4px 12px rgba(74,44,143,0.4); }
+  
+  .panel { background: rgba(255,255,255,0.97); border-radius: 15px; padding: 30px; box-shadow: 0 8px 30px rgba(0,0,0,0.2); display: none; animation: fadeIn 0.4s; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .panel h2 { color: #4a2c8f; border-bottom: 3px solid #667eea; padding-bottom: 12px; margin-bottom: 20px; font-size: 22px; }
+  .panel h3 { color: #764ba2; margin: 20px 0 10px; font-size: 17px; }
+  .panel p, .panel li { line-height: 2; font-size: 15px; margin-bottom: 8px; }
+  .panel ul, .panel ol { padding-right: 25px; margin-bottom: 15px; }
+  .panel li { margin-bottom: 6px; }
+  
+  .box { background: #f5f3ff; border-right: 4px solid #667eea; padding: 15px; border-radius: 8px; margin: 15px 0; }
+  .box.important { background: #fff8e1; border-color: #f9a825; }
+  .box.example { background: #e8f5e9; border-color: #43a047; }
+  .box.warn { background: #ffebee; border-color: #e53935; }
+  
+  .formula { background: #1e1e2f; color: #ffd54f; padding: 12px 18px; border-radius: 8px; text-align: center; font-size: 16px; font-weight: bold; direction: ltr; margin: 12px 0; font-family: 'Courier New', monospace; }
+  
+  table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+  th, td { padding: 10px; border: 1px solid #ddd; text-align: center; }
+  th { background: #667eea; color: #fff; }
+  tr:nth-child(even) { background: #f5f3ff; }
+  
+  /* Quiz */
+  .quiz-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  .quiz-progress { background: #f0f0f0; border-radius: 20px; padding: 5px 15px; font-size: 13px; font-weight: bold; color: #4a2c8f; }
+  .quiz-score { background: #4a2c8f; color: #fff; border-radius: 20px; padding: 5px 15px; font-size: 13px; font-weight: bold; }
+  
+  .question { background: #f9f9ff; border-radius: 10px; padding: 20px; margin-bottom: 15px; border: 2px solid #e0e0ff; transition: all 0.3s; }
+  .question.correct { border-color: #43a047; background: #e8f5e9; }
+  .question.wrong { border-color: #e53935; background: #ffebee; }
+  .question-text { font-size: 15px; font-weight: bold; margin-bottom: 12px; color: #333; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option { padding: 10px 15px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 14px; }
+  .option:hover { border-color: #667eea; background: #f5f3ff; }
+  .option.selected { border-color: #4a2c8f; background: #ede7f6; }
+  .option.correct { border-color: #43a047; background: #c8e6c9; }
+  .option.wrong { border-color: #e53935; background: #ffcdd2; }
+  .option.disabled { cursor: not-allowed; }
+  
+  .feedback { margin-top: 10px; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: bold; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #c8e6c9; color: #2e7d32; }
+  .feedback.no { background: #ffcdd2; color: #c62828; }
+  
+  .btn { background: #4a2c8f; color: #fff; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: bold; transition: all 0.2s; margin-top: 15px; }
+  .btn:hover { background: #667eea; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(74,44,143,0.3); }
+  .btn:disabled { background: #aaa; cursor: not-allowed; transform: none; }
+  .btn.secondary { background: #764ba2; }
+  .btn.secondary:hover { background: #667eea; }
+  
+  .result-box { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; padding: 25px; border-radius: 12px; text-align: center; margin-top: 20px; display: none; }
+  .result-box.show { display: block; }
+  .result-box h3 { color: #fff; font-size: 22px; margin-bottom: 10px; }
+  .result-box .big-score { font-size: 48px; font-weight: bold; margin: 15px 0; }
+  
+  footer { text-align: center; color: rgba(255,255,255,0.9); margin-top: 30px; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📐 آموزش ریاضی پایه نهم</h1>
+  <p>درس‌نامه‌های درس ۱ تا ۴ + امتحان‌های تعاملی</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('lesson1', this)">📚 درس ۱: مجموعه‌ها</button>
+    <button class="tab" onclick="showTab('lesson2', this)">🔢 درس ۲: عددهای حقیقی</button>
+    <button class="tab" onclick="showTab('lesson3', this)">📏 درس ۳: استدلال و اثبات</button>
+    <button class="tab" onclick="showTab('lesson4', this)">⚡ درس ۴: توان و ریشه</button>
+    <button class="tab" onclick="showTab('quiz1', this)">📝 امتحان ۱</button>
+    <button class="tab" onclick="showTab('quiz2', this)">📝 امتحان ۲</button>
+    <button class="tab" onclick="showTab('quiz3', this)">📝 امتحان ۳</button>
+    <button class="tab" onclick="showTab('quiz4', this)">📝 امتحان ۴</button>
+  </div>
+
+  <!-- ================= درس ۱ ================= -->
+  <div id="lesson1" class="panel active">
+    <h2>📚 درس ۱: مجموعه‌ها</h2>
+    
+    <h3>۱-۱) تعریف مجموعه</h3>
+    <p><strong>مجموعه</strong> گردایه‌ای از اشیاء متمایز است که هر یک از آن‌ها را <strong>عضو</strong> مجموعه می‌نامیم. اعضای یک مجموعه باید مشخص و متمایز باشند.</p>
+    <div class="box">
+      <strong>نمایش مجموعه:</strong> اعضای یک مجموعه را داخل آکولاد <span dir="ltr">{ }</span> می‌نویسیم و با کاما از هم جدا می‌کنیم.
+      <div class="formula">{1, 2, 3, 4}</div>
+    </div>
+    <div class="box important">
+      <strong>نکته:</strong> در یک مجموعه، ترتیب نوشتن اعضا مهم نیست و تکرار اعضا نیز مجاز نیست.
+    </div>
+    
+    <h3>۱-۲) عضویت در مجموعه</h3>
+    <p>اگر <span dir="ltr">a</span> عضو مجموعه <span dir="ltr">A</span> باشد، می‌نویسیم <span dir="ltr">a ∈ A</span> و اگر عضو نباشد <span dir="ltr">a ∉ A</span>.</p>
+    
+    <h3>۱-۳) مجموعه‌های عددی معروف</h3>
+    <table>
+      <tr><th>نماد</th><th>نام</th><th>مثال</th></tr>
+      <tr><td dir="ltr">ℕ</td><td>طبیعی</td><td dir="ltr">{0, 1, 2, 3, ...}</td></tr>
+      <tr><td dir="ltr">ℤ</td><td>صحیح</td><td dir="ltr">{..., -2, -1, 0, 1, 2, ...}</td></tr>
+      <tr><td dir="ltr">ℚ</td><td>گویا</td><td>کسری با صورت و مخرج صحیح</td></tr>
+      <tr><td dir="ltr">ℝ</td><td>حقیقی</td><td>مجموع گویا و اصم</td></tr>
+    </table>
+    
+    <h3>۱-۴) مجموعه تهی و زیرمجموعه</h3>
+    <div class="box">
+      <strong>مجموعه تهی</strong> (∅): مجموعه‌ای که هیچ عضوی ندارد. مجموعه تهی زیرمجموعه هر مجموعه‌ای است.
+    </div>
+    <p>اگر همه اعضای <span dir="ltr">A</span> در <span dir="ltr">B</span> باشند، می‌گوییم <span dir="ltr">A ⊆ B</span> (A زیرمجموعه B است).</p>
+    
+    <h3>۱-۵) اجتماع و اشتراک مجموعه‌ها</h3>
+    <div class="box example">
+      <strong>اجتماع:</strong> <span dir="ltr">A ∪ B = {x | x ∈ A یا x ∈ B}</span><br>
+      <strong>اشتراک:</strong> <span dir="ltr">A ∩ B = {x | x ∈ A و x ∈ B}</span>
+    </div>
+    
+    <h3>۱-۶) متمم مجموعه</h3>
+    <p>اگر <span dir="ltr">A</span> زیرمجموعه مجموعه مرجع <span dir="ltr">U</span> باشد، متمم آن شامل اعضایی از <span dir="ltr">U</span> است که در <span dir="ltr">A</span> نیستند.</p>
+    <div class="formula">A' = U - A</div>
+  </div>
+
+  <!-- ================= درس ۲ ================= -->
+  <div id="lesson2" class="panel">
+    <h2>🔢 درس ۲: عددهای حقیقی</h2>
+    
+    <h3>۲-۱) عدد گویا</h3>
+    <p>هر عددی که بتوان آن را به صورت کسری با صورت و مخرج صحیح نوشت (مخرج ≠ 0)، عدد گویا است.</p>
+    <div class="formula">a/b  (b ≠ 0)</div>
+    
+    <h3>۲-۲) عدد اصم (گنگ)</h3>
+    <p>عددی که نتوان آن را به صورت کسری از دو عدد صحیح نوشت، عدد <strong>اصم</strong> است. این اعداد اعشار با رقم‌های نامتناهی و غیرتکراری دارند.</p>
+    <div class="box example">
+      <strong>مثال:</strong> √2، √3، π، e
+    </div>
+    
+    <h3>۲-۳) نمایش اعشاری اعداد گویا</h3>
+    <ul>
+      <li>گویا با اعشار <strong>مختوم</strong> (متناهی): مثل 0.5 = 1/2</li>
+      <li>گویا با اعشار <strong>متناوب</strong> (دوره‌ای): مثل 0.333... = 1/3</li>
+    </ul>
+    
+    <h3>۲-۴) تبدیل اعشار به کسری</h3>
+    <div class="box important">
+      <strong>روش:</strong> عدد اعشاری را به صورت کسری بنویسید که مخرج آن توانی از 10 است، سپس ساده کنید.
+      <div class="formula">0.25 = 25/100 = 1/4</div>
+    </div>
+    
+    <h3>۲-۵) عددهای حقیقی</h3>
+    <p>مجموعه عددهای حقیقی از اجتماع اعداد گویا و اعداد اصم به دست می‌آید: <span dir="ltr">ℝ = ℚ ∪ (اصم)</span></p>
+    
+    <h3>۲-۶) مقایسه اعداد حقیقی</h3>
+    <div class="box">
+      برای مقایسه اعداد اصم مانند <span dir="ltr">√a</span> و <span dir="ltr">√b</span>، کافی است <span dir="ltr">a</span> و <span dir="ltr">b</span> را مقایسه کنیم:
+      <div class="formula">a > b ⟺ √a > √b</div>
+    </div>
+    
+    <h3>۲-۷) جمع و تفریق اعداد حقیقی</h3>
+    <p>در جمع اعداد اصم با کسرها، معمولاً شکل اصم را نگه می‌داریم و ساده‌سازی می‌کنیم.</p>
+  </div>
+
+  <!-- ================= درس ۳ ================= -->
+  <div id="lesson3" class="panel">
+    <h2>📏 درس ۳: استدلال و اثبات در هندسه</h2>
+    
+    <h3>۳-۱) استدلال استقرایی</h3>
+    <p>با مشاهده چند حالت خاص، به یک نتیجه کلی می‌رسیم. این روش <strong>قطعیت</strong> ندارد و ممکن است نتیجه نادرست باشد.</p>
+    <div class="box warn">
+      <strong>توجه:</strong> استدلال استقرایی در ریاضی برای اثبات کافی نیست، بلکه برای حدس زدن و کشف الگو مناسب است.
+    </div>
+    
+    <h3>۳-۲) استدلال استنتاجی</h3>
+    <p>از گزاره‌های درست و با استفاده از قوانین منطقی به نتیجه‌ای قطعی می‌رسیم. این روش <strong>مبنای اثبات</strong> در ریاضی است.</p>
+    
+    <h3>۳-۳) قضیه و اثبات</h3>
+    <p><strong>قضیه</strong> گزاره‌ای است که درستی آن با استدلال استنتاجی اثبات شده باشد. <strong>فرض</strong> و <strong>نتیجه</strong> دو بخش اصلی هر قضیه‌اند.</p>
+    <div class="box example">
+      <strong>ساختار:</strong> اگر [فرض]، آنگاه [نتیجه].
+    </div>
+    
+    <h3>۳-۴) قضیه‌های مهم هندسی</h3>
+    <ul>
+      <li>مجموع زاویه‌های داخلی هر مثلث برابر ۱۸۰ درجه است.</li>
+      <li>در مثلث متساوی‌الساقین، زاویه‌های روبرو به دو ساق مساوی‌اند.</li>
+      <li>در هر مثلث، زاویه بزرگ‌تر روبرو به ضلع بزرگ‌تر است.</li>
+      <li>قضیه فیثاغورس: در مثلث قائم‌الزاویه: <span dir="ltr">a² + b² = c²</span></li>
+    </ul>
+    
+    <h3>۳-۵) برهان خلف</h3>
+    <p>برای اثبات درستی یک گزاره، فرض می‌کنیم نقیض آن درست است، سپس به تناقض می‌رسیم. این روش <strong>برهان خلف</strong> نام دارد.</p>
+    <div class="box">
+      <strong>مثال کلاسیک:</strong> اثبات اصم بودن √2 با برهان خلف.
+    </div>
+    
+    <h3>۳-۶) مثال نقض</h3>
+    <p>برای رد یک گزاره کلی، کافی است یک نمونه (مثال نقض) بیاوریم که گزاره در آن درست نباشد.</p>
+  </div>
+
+  <!-- ================= درس ۴ ================= -->
+  <div id="lesson4" class="panel">
+    <h2>⚡ درس ۴: توان و ریشه</h2>
+    
+    <h3>۴-۱) توان طبیعی</h3>
+    <div class="formula">aⁿ = a × a × ... × a  (n بار)</div>
+    <p>در عبارت <span dir="ltr">aⁿ</span>، <span dir="ltr">a</span> را <strong>پایه</strong> و <span dir="ltr">n</span> را <strong>توان</strong> می‌نامیم.</p>
+    
+    <h3>۴-۲) قوانین توان</h3>
+    <table>
+      <tr><th>قانون</th><th>فرمول</th></tr>
+      <tr><td>ضرب توان‌ها با پایه مساوی</td><td dir="ltr">aᵐ × aⁿ = aᵐ⁺ⁿ</td></tr>
+      <tr><td>تقسیم توان‌ها با پایه مساوی</td><td dir="ltr">aᵐ ÷ aⁿ = aᵐ⁻ⁿ</td></tr>
+      <tr><td>توان توان</td><td dir="ltr">(aᵐ)ⁿ = aᵐˣⁿ</td></tr>
+      <tr><td>توان صفر</td><td dir="ltr">a⁰ = 1  (a ≠ 0)</td></tr>
+      <tr><td>توان منفی</td><td dir="ltr">a⁻ⁿ = 1/aⁿ</td></tr>
+      <tr><td>توان کسری</td><td dir="ltr">a^(m/n) = ⁿ√(aᵐ)</td></tr>
+    </table>
+    
+    <h3>۴-۳) ریشه دوم</h3>
+    <p>جذر (ریشه دوم) عدد <span dir="ltr">a</span>، عددی است که مربع آن برابر <span dir="ltr">a</span> باشد.</p>
+    <div class="formula">√a = b ⟺ b² = a</div>
+    <div class="box important">
+      <strong>نکته:</strong> هر عدد مثبت دو ریشه دوم دارد: یکی مثبت و یکی منفی. جذر اصلی مثبت است.
+      <div class="formula">√9 = 3  و  -√9 = -3</div>
+    </div>
+    
+    <h3>۴-۴) ریشه سوم و n-ام</h3>
+    <div class="formula">∛a = b ⟺ b³ = a</div>
+    <div class="box example">
+      <strong>مثال:</strong> ∛8 = 2  چون  2³ = 8
+    </div>
+    
+    <h3>۴-۵) ساده کردن رادیکال‌ها</h3>
+    <p>برای ساده کردن رادیکال، عدد زیر رادیکال را به عوامل اول تجزیه کرده و عوامل توان‌دار را از رادیکال خارج می‌کنیم.</p>
+    <div class="formula">√12 = √(4×3) = 2√3</div>
+    
+    <h3>۴-۶) عملیات با رادیکال‌ها</h3>
+    <ul>
+      <li>ضرب: <span dir="ltr">√a × √b = √(a×b)</span></li>
+      <li>تقسیم: <span dir="ltr">√a ÷ √b = √(a/b)</span></li>
+      <li>جمع و تفریق: فقط برای رادیکال‌های هم‌فرم (مثل <span dir="ltr">2√3 + 5√3 = 7√3</span>)</li>
+    </ul>
+  </div>
+
+  <!-- ================= امتحان ۱ ================= -->
+  <div id="quiz1" class="panel">
+    <h2>📝 امتحان درس ۱: مجموعه‌ها</h2>
+    <div class="quiz-header">
+      <span class="quiz-progress">پیشرفت: <span id="q1-progress">۰/۵</span></span>
+      <span class="quiz-score">امتیاز: <span id="q1-score">۰</span></span>
+    </div>
+    <div id="q1-body"></div>
+    <button class="btn" onclick="checkQuiz(1)">✅ تصحیح امتحان</button>
+    <button class="btn secondary" onclick="resetQuiz(1)">🔄 شروع مجدد</button>
+    <div id="q1-result" class="result-box"></div>
+  </div>
+
+  <!-- ================= امتحان ۲ ================= -->
+  <div id="quiz2" class="panel">
+    <h2>📝 امتحان درس ۲: عددهای حقیقی</h2>
+    <div class="quiz-header">
+      <span class="quiz-progress">پیشرفت: <span id="q2-progress">۰/۵</span></span>
+      <span class="quiz-score">امتیاز: <span id="q2-score">۰</span></span>
+    </div>
+    <div id="q2-body"></div>
+    <button class="btn" onclick="checkQuiz(2)">✅ تصحیح امتحان</button>
+    <button class="btn secondary" onclick="resetQuiz(2)">🔄 شروع مجدد</button>
+    <div id="q2-result" class="result-box"></div>
+  </div>
+
+  <!-- ================= امتحان ۳ ================= -->
+  <div id="quiz3" class="panel">
+    <h2>📝 امتحان درس ۳: استدلال و اثبات</h2>
+    <div class="quiz-header">
+      <span class="quiz-progress">پیشرفت: <span id="q3-progress">۰/۵</span></span>
+      <span class="quiz-score">امتیاز: <span id="q3-score">۰</span></span>
+    </div>
+    <div id="q3-body"></div>
+    <button class="btn" onclick="checkQuiz(3)">✅ تصحیح امتحان</button>
+    <button class="btn secondary" onclick="resetQuiz(3)">🔄 شروع مجدد</button>
+    <div id="q3-result" class="result-box"></div>
+  </div>
+
+  <!-- ================= امتحان ۴ ================= -->
+  <div id="quiz4" class="panel">
+    <h2>📝 امتحان درس ۴: توان و ریشه</h2>
+    <div class="quiz-header">
+      <span class="quiz-progress">پیشرفت: <span id="q4-progress">۰/۵</span></span>
+      <span class="quiz-score">امتیاز: <span id="q4-score">۰</span></span>
+    </div>
+    <div id="q4-body"></div>
+    <button class="btn" onclick="checkQuiz(4)">✅ تصحیح امتحان</button>
+    <button class="btn secondary" onclick="resetQuiz(4)">🔄 شروع مجدد</button>
+    <div id="q4-result" class="result-box"></div>
+  </div>
+</div>
+
+<footer>ساخته شده برای آموزش ریاضی نهم 🎓</footer>
+
+<script>
+// ============ داده‌های سوالات ============
+const quizzes = {
+  1: [
+    { q: "کدام یک از موارد زیر یک مجموعه است؟", options: ["اعداد بزرگ", "روزهای هفته", "افراد قدبلند", "کتاب‌های خوب"], answer: 1, explain: "روزهای هفته اعضای مشخص و متمایزی دارند؛ 'بزرگ'، 'قدبلند' و 'خوب' مفاهیم نسبی و نامشخص هستند." },
+    { q: "اگر A = {1, 2, 3} باشد، کدام گزاره درست است؟", options: ["1 ∉ A", "4 ∈ A", "2 ∈ A", "A = ∅"], answer: 2, explain: "عدد 2 عضو مجموعه A است، پس 2 ∈ A درست است." },
+    { q: "مجموعه تهی زیرمجموعه چند مجموعه است؟", options: ["هیچ مجموعه‌ای", "فقط خودش", "همه مجموعه‌ها", "فقط مجموعه‌های تهی"], answer: 2, explain: "طبق تعریف، مجموعه تهی زیرمجموعه هر مجموعه‌ای است." },
+    { q: "اگر A = {1, 2, 3} و B = {3, 4, 5} باشد، A ∪ B کدام است؟", options: ["{3}", "{1, 2, 3, 4, 5}", "{1, 2, 4, 5}", "∅"], answer: 1, explain: "اجتماع دو مجموعه شامل همه اعضای هر دو است: {1, 2, 3, 4, 5}." },
+    { q: "اگر U = {1, 2, ..., 10} و A = {2, 4, 6, 8, 10} باشد، متمم A کدام است؟", options: ["اعداد زوج", "اعداد فرد ۱ تا ۹", "{1, 3, 5, 7, 9}", "هر دو مورد ب و پ"], answer: 3, explain: "متمم A اعضایی از U است که در A نیستند: {1, 3, 5, 7, 9}." }
+  ],
+  2: [
+    { q: "کدام عدد گویا است؟", options: ["√2", "π", "0.333...", "√5"], answer: 2, explain: "0.333... = 1/3 است، پس گویا است. √2، π و √5 اصم هستند." },
+    { q: "عدد 0.75 به کدام کسر تبدیل می‌شود؟", options: ["3/4", "7/5", "75/10", "1/4"], answer: 0, explain: "0.75 = 75/100 = 3/4." },
+    { q: "کدام گزاره درست است؟", options: ["هر عدد حقیقی گویاست", "هر عدد گویا حقیقی است", "اعداد اصم گویا هستند", "π گویاست"], answer: 1, explain: "مجموعه گویاها زیرمجموعه حقیقی‌هاست، پس هر گویا حقیقی است." },
+    { q: "کدام گزینه بزرگ‌تر است؟", options: ["√3", "√5", "√2", "√1"], answer: 1, explain: "چون 5 > 3 > 2 > 1، پس √5 بزرگ‌ترین است." },
+    { q: "کدام عدد اصم است؟", options: ["0.25", "1/3", "√7", "-4"], answer: 2, explain: "√7 را نمی‌توان به صورت کسری از اعداد صحیح نوشت، پس اصم است." }
+  ],
+  3: [
+    { q: "استدلال استقرایی چه ویژگی دارد؟", options: ["همیشه نتیجه قطعی می‌دهد", "ممکن است نتیجه نادرست باشد", "فقط در هندسه کاربرد دارد", "در ریاضی مبنای اثبات است"], answer: 1, explain: "استدلال استقرایی بر پایه مشاهده چند حالت خاص است و ممکن است نتیجه نادرست باشد؛ مبنای اثبات، استدلال استنتاجی است." },
+    { q: "مجموع زاویه‌های داخلی هر مثلث چند درجه است؟", options: ["90", "180", "270", "360"], answer: 1, explain: "مجموع زاویه‌های داخلی هر مثلث 180 درجه است." },
+    { q: "برای اثبات اصم بودن √2 از کدام روش استفاده می‌شود؟", options: ["استقرا", "مثال نقض", "برهان خلف", "رسم شکل"], answer: 2, explain: "با فرض گویا بودن √2 به تناقض می‌رسیم؛ این روش برهان خلف است." },
+    { q: "کدام گزاره درست است؟", options: ["برای رد یک حکم کلی یک مثال کافی است", "برای اثبات یک حکم کلی چند مثال کافی است", "استقرا همیشه درست است", "قضیه‌ها فرض ندارند"], answer: 0, explain: "برای رد یک حکم کلی، یک مثال نقض کافی است، اما برای اثبات، چند مثال کافی نیست." },
+    { q: "در مثلث قائم‌الزاویه با اضلاع ۳ و ۴، وتر کدام است؟", options: ["5", "6", "7", "12"], answer: 0, explain: "طبق فیثاغورس: 3² + 4² = 9 + 16 = 25، پس وتر = √25 = 5." }
+  ],
+  4: [
+    { q: "حاصل 2³ × 2⁴ کدام است؟", options: ["2⁷", "2¹²", "4⁷", "2⁶"], answer: 0, explain: "در ضرب توان‌های با پایه مساوی، توان‌ها جمع می‌شوند: 2³⁺⁴ = 2⁷." },
+    { q: "مقدار 5⁰ کدام است؟", options: ["0", "1", "5", "تعریف نشده"], answer: 1, explain: "هر عدد غیرصفر به توان صفر برابر 1 است." },
+    { q: "حاصل √12 ساده شده کدام است؟", options: ["2√3", "3√2", "6√2", "4√3"], answer: 0, explain: "√12 = √(4×3) = √4 × √3 = 2√3." },
+    { q: "مقدار 4⁻² کدام است؟", options: ["-8", "-16", "1/16", "1/8"], answer: 2, explain: "طبق قانون توان منفی: 4⁻² = 1/4² = 1/16." },
+    { q: "حاصل 2√3 + 5√3 کدام است؟", options: ["7√3", "10√3", "7√6", "14√3"], answer: 0, explain: "رادیکال‌های هم‌فرم مانند عبارت‌های متشابه جمع می‌شوند: (2+5)√3 = 7√3." }
+  ]
+};
+
+// ============ نمایش تب ============
+function showTab(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============ توابع تبدیل اعداد به فارسی ============
+const toFa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+// ============ بارگذاری امتحان‌ها ============
+const state = {};
+function loadQuiz(num) {
+  const qs = quizzes[num];
+  state[num] = { answers: Array(qs.length).fill(null), checked: false };
+  const body = document.getElementById(`q${num}-body`);
+  body.innerHTML = '';
+  qs.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.id = `q${num}-${i}`;
+    let opts = '';
+    item.options.forEach((opt, j) => {
+      opts += `<div class="option" id="opt-${num}-${i}-${j}" onclick="selectOption(${num}, ${i}, ${j})">${opt}</div>`;
+    });
+    div.innerHTML = `<div class="question-text">${toFa(i+1)}. ${item.q}</div>
+      <div class="options">${opts}</div>
+      <div class="feedback" id="fb-${num}-${i}"></div>`;
+    body.appendChild(div);
+  });
+  document.getElementById(`q${num}-result`).classList.remove('show');
+  updateProgress(num);
+}
+
+function selectOption(num, qIndex, optIndex) {
+  if (state[num].checked) return;
+  state[num].answers[qIndex] = optIndex;
+  const qs = quizzes[num];
+  // remove previous selection style
+  qs[qIndex].options.forEach((_, j) => {
+    document.getElementById(`opt-${num}-${qIndex}-${j}`).classList.remove('selected');
+  });
+  document.getElementById(`opt-${num}-${qIndex}-${optIndex}`).classList.add('selected');
+  updateProgress(num);
+}
+
+function updateProgress(num) {
+  const answered = state[num].answers.filter(a => a !== null).length;
+  const total = quizzes[num].length;
+  document.getElementById(`q${num}-progress`).textContent = `${toFa(answered)}/${toFa(total)}`;
+  // Preview score
+  let score = 0;
+  state[num].answers.forEach((ans, i) => {
+    if (ans !== null && ans === quizzes[num][i].answer) score++;
+  });
+  document.getElementById(`q${num}-score`).textContent = toFa(score);
+}
+
+function checkQuiz(num) {
+  if (state[num].checked) return;
+  state[num].checked = true;
+  const qs = quizzes[num];
+  let score = 0;
+  qs.forEach((item, i) => {
+    const qDiv = document.getElementById(`q${num}-${i}`);
+    const fb = document.getElementById(`fb-${num}-${i}`);
+    const chosen = state[num].answers[i];
+    item.options.forEach((_, j) => {
+      const el = document.getElementById(`opt-${num}-${i}-${j}`);
+      el.classList.add('disabled');
+      el.classList.remove('selected');
+    });
+    document.getElementById(`opt-${num}-${i}-${item.answer}`).classList.add('correct');
+    if (chosen === item.answer) {
+      score++;
+      qDiv.classList.add('correct');
+      fb.textContent = '✅ آفرین! پاسخ درست است. ' + item.explain;
+      fb.className = 'feedback show ok';
+    } else {
+      qDiv.classList.add('wrong');
+      if (chosen !== null) document.getElementById(`opt-${num}-${i}-${chosen}`).classList.add('wrong');
+      fb.textContent = `❌ پاسخ نادرست. پاسخ صحیح: «${item.options[item.answer]}» — ${item.explain}`;
+      fb.className = 'feedback show no';
+    }
+  });
+  document.getElementById(`q${num}-score`).textContent = toFa(score);
+  const resultBox = document.getElementById(`q${num}-result`);
+  const percent = Math.round(score / qs.length * 100);
+  let msg = percent === 100 ? "🌟 عالی! همه سوالات درست بود." :
+            percent >= 80 ? "👏 خیلی خوب! تسلط خوبی داری." :
+            percent >= 60 ? "🙂 قابل قبول، اما بیشتر تمرین کن." :
+            "📖 نیاز به مرور درسنامه داری.";
+  resultBox.innerHTML = `<h3>نتیجه امتحان</h3>
+    <div class="big-score">${toFa(score)} از ${toFa(qs.length)}</div>
+    <p>${toFa(percent)}٪</p>
+    <p>${msg}</p>`;
+  resultBox.classList.add('show');
+}
+
+function resetQuiz(num) {
+  loadQuiz(num);
+  updateProgress(num);
+}
+
+// ============ مقداردهی اولیه ============
+window.addEventListener('DOMContentLoaded', () => {
+  [1,2,3,4].forEach(n => loadQuiz(n));
+});
+</script>
+</body>
+</html>
